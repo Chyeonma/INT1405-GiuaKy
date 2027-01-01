@@ -1,0 +1,36 @@
+BÀI 05  |  TWO-PHASE COMMIT  |  TCP + WAL
+COORD http://127.0.0.1:58247 | P1, P2, P3 có nhật ký riêng.
+
+[COORD] 101 | WAL START_2PC -> VOTE_REQUEST
+  P1 -> VOTE_COMMIT
+  P2 -> VOTE_COMMIT
+  P3 -> VOTE_ABORT
+[COORD] WAL GLOBAL_ABORT -> phát quyết định
+  P1 -> ACK
+  P2 -> ACK
+  P3 -> ACK
+
+[COORD] 102 | WAL START_2PC -> VOTE_REQUEST
+  P1 -> VOTE_COMMIT
+  P2 -> VOTE_COMMIT
+  P3 -> VOTE_COMMIT
+[COORD] WAL GLOBAL_COMMIT -> phát quyết định
+  P1 -> ACK
+  P2 -> ACK
+  P3 -> ACK
+
+[COORD] 103 | WAL START_2PC -> VOTE_REQUEST
+  P1 -> VOTE_COMMIT
+  P2 -> VOTE_COMMIT
+  P3 -> VOTE_COMMIT
+  P2 dừng sau khi bỏ phiếu, trước quyết định.
+[COORD] WAL GLOBAL_COMMIT -> phát quyết định
+  P1 -> ACK
+  P2 -> Chưa nhận ACK, chờ phục hồi
+  P3 -> ACK
+
+[P2] Khởi động lại PID 16428, WAL VOTE_COMMIT
+[P2] Hỏi COORD về 103 -> GLOBAL_COMMIT, ghi WAL và ACK
+[P2] Nhận lại cùng quyết định -> ACK (đã xử lý)
+
+ĐẠT | Bốn WAL thống nhất. 101 hủy, 102 và 103 hoàn tất.

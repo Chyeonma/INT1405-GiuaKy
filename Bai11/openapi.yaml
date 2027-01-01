@@ -1,0 +1,357 @@
+openapi: 3.0.3
+info:
+  title: Quản lý đơn hàng INT1405
+  version: 1.0.0
+  description: Cổng động trên localhost. Gửi Bearer JWT trong Authorization.
+servers:
+- url: /
+security:
+- bearerAuth: []
+paths:
+  /api/v1/orders:
+    get:
+      operationId: listOrders
+      summary: Liệt kê các đơn
+      responses:
+        '200':
+          description: Liệt kê các đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createOrder
+      summary: Tạo đơn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '201':
+          description: Tạo đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          headers:
+            Location:
+              schema:
+                type: string
+              description: Địa chỉ đơn mới
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{oid}:
+    parameters:
+    - name: oid
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    get:
+      operationId: getOrder
+      summary: Xem đơn
+      responses:
+        '200':
+          description: Xem đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: replaceOrder
+      summary: Cập nhật đơn mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '200':
+          description: Cập nhật đơn mới
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Trạng thái không cho phép thao tác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deleteOrder
+      summary: Xóa đơn mới hoặc đã hủy
+      responses:
+        '204':
+          description: Xóa đơn mới hoặc đã hủy
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Trạng thái không cho phép thao tác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{oid}/pay:
+    parameters:
+    - name: oid
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    post:
+      operationId: payOrder
+      summary: Thanh toán đơn mới
+      responses:
+        '200':
+          description: Thanh toán đơn mới
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Trạng thái không cho phép thao tác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{oid}/cancel:
+    parameters:
+    - name: oid
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    post:
+      operationId: cancelOrder
+      summary: Hủy đơn mới
+      responses:
+        '200':
+          description: Hủy đơn mới
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Trạng thái không cho phép thao tác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/orders/{oid}/ship:
+    parameters:
+    - name: oid
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    post:
+      operationId: shipOrder
+      summary: Giao đơn đã thanh toán
+      responses:
+        '200':
+          description: Giao đơn đã thanh toán
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          description: Thiếu JWT, sai chữ ký hoặc hết hạn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Không tìm thấy đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Trạng thái không cho phép thao tác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    OrderInput:
+      type: object
+      additionalProperties: false
+      required:
+      - product
+      - quantity
+      properties:
+        product:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: Sổ tay
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 999
+          example: 2
+    Link:
+      type: object
+      required:
+      - method
+      - href
+      properties:
+        method:
+          type: string
+          enum:
+          - GET
+          - POST
+        href:
+          type: string
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+    OrderList:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+    Order:
+      type: object
+      required:
+      - id
+      - product
+      - quantity
+      - status
+      - _links
+      properties:
+        id:
+          type: integer
+          example: 101
+        product:
+          type: string
+          minLength: 1
+          maxLength: 80
+          example: Sổ tay
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 999
+          example: 2
+        status:
+          type: string
+          enum:
+          - NEW
+          - PAID
+          - CANCELLED
+          - SHIPPED
+        _links:
+          type: object
+          required:
+          - self
+          properties:
+            self:
+              $ref: '#/components/schemas/Link'
+            pay:
+              $ref: '#/components/schemas/Link'
+            cancel:
+              $ref: '#/components/schemas/Link'
+            ship:
+              $ref: '#/components/schemas/Link'

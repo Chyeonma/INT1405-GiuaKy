@@ -1,0 +1,17 @@
+BÀI 08  |  N=5, R=3, W=3  |  Gossip mỗi 2 giây
+
+WRITE Nhat | v1 | ACK S1, S2, S3
+READ [0, 0, 1] -> v1 -> Nhat
+  S1..S5 = 1 | 1 | 1 | 0 | 0
+  S1..S5 = 1 | 1 | 1 | 1 | 1
+  PUSH-PULL S1<->S2, S2<->S5, S3<->S4, S4<->S1, S5<->S3
+
+DELETE (tombstone) | v2 | ACK S1, S2, S3
+READ [1, 1, 2] -> v2 -> None
+  S1..S5 = 2T | 2T | 2T | 1 | 1
+  PUSH-PULL S5<->S1
+  S1..S5 = 2T | 2T | 2T | 2T | 2T
+  PUSH-PULL S1<->S4, S2<->S1, S3<->S5, S4<->S5
+  S5 nhận lại v1 -> từ chối, giữ v2T.
+
+ĐẠT | 5 bản sao đã hội tụ. Dữ liệu cũ không làm sống lại khóa đã xóa.

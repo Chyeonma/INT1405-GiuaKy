@@ -1,0 +1,19 @@
+BÀI 10  |  LKH 8 lá, cao 3  |  AES-256-GCM  |  ABAC
+8 kết nối TCP. C1..C7 đang trong nhóm, C8 chỉ có khóa lá.
+
+Trước JOIN | nhận tin: [1, 2, 3, 4, 5, 6, 7]
+JOIN C8 | 6 khối REKEY: 14->7, 15->7, 6->3, 7->3, 2->1, 3->1
+C8 không đọc được tin cũ.
+Sau JOIN | nhận tin: [1, 2, 3, 4, 5, 6, 7, 8]
+
+LEAVE C7 | 5 khối REKEY: 15->7, 6->3, 7->3, 2->1, 3->1
+Sau LEAVE | nhận tin: [1, 2, 3, 4, 5, 6, 8]. C7 không đọc được tin mới.
+
+ABAC | chỉ Publisher, hành động publish, từ 08:00 đến 18:00
+  C2 Reader | publish | 10:00 -> DENY
+  C1 Publisher | delete | 10:00 -> DENY
+  C1 Publisher | publish | 19:00 -> DENY
+  C1 Publisher | publish | 08:00 -> ALLOW
+  C1 Publisher | publish | 18:00 -> ALLOW
+
+ĐẠT | Đã kiểm tra tin cũ, tin mới và 5 tình huống ABAC.

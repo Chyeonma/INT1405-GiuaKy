@@ -1,0 +1,31 @@
+BÀI 04  |  BẦU LEADER BẰNG BULLY  |  5 tiến trình UDP
+P1 | PID 20524 | UDP 60803
+P2 | PID 19896 | UDP 60804
+P3 | PID 17080 | UDP 60805
+P4 | PID 19856 | UDP 60806
+P5 | PID 6524 | UDP 60807
+
+P1 đến P4 đã nhận nhịp tim của P5. Dừng tiến trình P5.
+[P2] TIMEOUT khi chờ P5
+[P2] Bắt đầu bầu cử
+[P2] ELECTION -> P3
+[P2] ELECTION -> P4
+[P3] OK -> P2
+[P3] Bắt đầu bầu cử
+[P3] ELECTION -> P4
+[P4] OK -> P2
+[P4] Bắt đầu bầu cử
+[P4] ELECTION -> P5
+[P3] ELECTION -> P5
+[P2] ELECTION -> P5
+[P4] OK -> P3
+[P4] Không có OK từ ID cao hơn. Trở thành leader.
+[P4] COORDINATOR -> P1
+[P4] COORDINATOR -> P2
+[P1] Công nhận P4
+[P4] COORDINATOR -> P3
+[P2] Công nhận P4
+[P4] COORDINATOR -> P5
+[P3] Công nhận P4
+
+ĐẠT | P5 đã dừng. Cả 4 nút còn sống thống nhất P4 là leader.

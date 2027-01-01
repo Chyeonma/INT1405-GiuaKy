@@ -1,0 +1,21 @@
+BÀI 11  |  REST API QUẢN LÝ ĐƠN HÀNG  |  JWT + HATEOAS
+GET    /api/v1/orders -> 401 | Thiếu JWT hoặc JWT không hợp lệ
+GET    /api/v1/orders -> 401 | Thiếu JWT hoặc JWT không hợp lệ
+GET    /api/v1/orders -> 401 | Thiếu JWT hoặc JWT không hợp lệ
+POST   /api/v1/orders -> 400 | Kiểm tra tên sản phẩm và số lượng
+POST   /api/v1/orders -> 201 | NEW | cancel, pay, self
+GET    /api/v1/orders -> 200
+GET    /api/v1/orders/101 -> 200 | NEW | cancel, pay, self
+PUT    /api/v1/orders/101 -> 200 | NEW | cancel, pay, self
+POST   /api/v1/orders/101/ship -> 409 | Không thể chuyển trạng thái
+POST   /api/v1/orders/101/pay -> 200 | PAID | self, ship
+DELETE /api/v1/orders/101 -> 409 | Không được xóa đơn đã thanh toán
+POST   /api/v1/orders/101/cancel -> 409 | Không thể chuyển trạng thái
+POST   /api/v1/orders/101/ship -> 200 | SHIPPED | self
+POST   /api/v1/orders -> 201 | NEW | cancel, pay, self
+POST   /api/v1/orders/102/cancel -> 200 | CANCELLED | self
+DELETE /api/v1/orders/102 -> 204
+GET    /api/v1/orders/102 -> 404 | Không tìm thấy đơn
+
+ĐẠT | 17 yêu cầu HTTP, kiểm tra JWT, CRUD và chuyển trạng thái.
+Đã đóng máy chủ.

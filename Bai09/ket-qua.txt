@@ -1,0 +1,14 @@
+BÀI 09  |  NEEDHAM-SCHROEDER  |  AES-CBC + HMAC-SHA256
+PID client 17364 | KDC 13484 | server 9612
+
+1. A -> KDC | yêu cầu phiên A, B và nonce R_A kèm HMAC
+2. KDC -> A | HMAC hợp lệ, R_A khớp, nhận K_AB và vé của B
+3. A -> B   | chuyển vé đã mã hóa (208 byte)
+4. B -> A   | nhận thử thách R_B được bảo vệ bằng K_AB
+5. A -> B   | B kiểm tra R_B - 1, A xác thực HMAC của phản hồi
+
+RPC Write(500) | IV 16 B | bản mã 80 B | HMAC 32 B
+Lần 1 | HMAC hợp lệ | OK | số lần ghi = 1
+Lần 2 | HMAC hợp lệ | DUPLICATE | số lần ghi = 1
+
+ĐẠT | Xác nhận phiên thành công. Yêu cầu trùng không được thực thi lại.

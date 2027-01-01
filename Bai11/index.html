@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài 11 · Quản lý đơn hàng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#153742;font:16px/1.5 'Segoe UI',sans-serif}
+main{max-width:1100px;margin:4vh auto;padding:0 22px}header,footer,.line{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:15px;border-bottom:1px solid #ccdcdc;color:#076a5c;font-weight:650}a{color:#006554}
+h1{font-size:34px;line-height:1.15;letter-spacing:-1px;margin:26px 0 8px}p{margin:0 0 22px;color:#45626a}h2{font-size:19px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}section{min-width:0;padding:22px;background:white;border:1px solid #dae4e2;border-radius:14px}
+label{display:block;margin-bottom:14px;font-weight:600}input,button{font:inherit;padding:10px 15px;border-radius:8px}
+input{display:block;width:100%;border:1px solid #bfcfcf;margin-top:5px}button{background:#076b5c;color:white;border:0;cursor:pointer;font-weight:600}
+button.secondary{background:#eaf2f2;color:#154851}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #c17930}#create{width:100%}
+#state{margin:20px 0 12px;border-top:1px solid #dae4e2;padding-top:15px;font-weight:650}
+#actions{display:flex;gap:8px;flex-wrap:wrap}#actions button{font-size:15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;font:15px/1.45 Consolas,monospace;margin:0}
+#json{color:#e7f5f1;background:#153742;border-radius:9px;padding:15px;max-height:390px;overflow:auto}
+#status{font-weight:600;color:#087264;margin:0 0 10px}#history{font-size:14px;color:#3e5963;margin-top:12px}
+footer{color:#4b616b;font-size:14px;margin-top:15px}#stop{background:transparent;color:#375960;text-decoration:underline}
+@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:27px}main{padding:0 13px}}
+</style>
+<main>
+<header><span>INT1405 &nbsp; / &nbsp; BÀI 11</span><a href="/openapi.yaml" download>Tải OpenAPI 3.0 ↓</a></header>
+<h1>Quản lý đơn hàng</h1>
+<p>Tạo một đơn mẫu rồi chọn thao tác tiếp theo. Các nút thay đổi theo liên kết máy chủ trả về.</p>
+<div class="grid">
+<section>
+<h2>Đơn hàng thử nghiệm</h2>
+<form id="form">
+<label>Tên sản phẩm<input id="product" value="Sổ tay" maxlength="80" required></label>
+<label>Số lượng<input type="number" id="qty" value="2" min="1" max="999" required></label>
+<button id="create">Tạo đơn mới</button>
+</form>
+<div id="state">Chưa chọn đơn hàng</div>
+<div id="actions"></div>
+<pre id="history"></pre>
+</section>
+<section>
+<div class="line"><h2>Phản hồi API</h2><label style="font-weight:400;font-size:14px"><input id="auth" type="checkbox" checked style="display:inline;width:auto"> Gửi JWT</label></div>
+<div id="status" role="status">Chưa gửi yêu cầu</div>
+<pre id="json">POST /api/v1/orders</pre>
+</section>
+</div>
+<footer><span>Trần Bá Nhật · N23DCCN043</span><button id="stop">Tắt máy chủ</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const token={{ token|tojson }}, base="/api/v1/orders", historyRows=[];
+const labels={pay:"Thanh toán",cancel:"Hủy đơn",ship:"Giao hàng",self:"Đọc lại"};
+const formData=()=>({product:$("product").value,quantity:Number($("qty").value)});
+function button(label,method,href,primary=false){
+ const btn=document.createElement("button");
+ btn.textContent=label;
+ if(!primary)btn.className="secondary";
+ btn.onclick=()=>run(method,href,method==="PUT"?formData():undefined);
+ $("actions").append(btn);
+}
+async function run(method,url,body){
+ const headers={"Content-Type":"application/json"};
+ if($("auth").checked || url==="/stop") headers.Authorization="Bearer "+token;
+ const response=await fetch(url,{method,headers,body:JSON.stringify(body)});
+ if(url==="/stop"){
+  $("status").textContent="Đã dừng máy chủ. Bạn có thể đóng trang.";
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+  return;
+ }
+ const data=response.status===204?{}:await response.json();
+ $("status").textContent=method+" "+url+" → "+response.status;
+ $("json").textContent=response.status===204?"Đã xóa đơn hàng.":JSON.stringify(data,null,2);
+ historyRows.unshift($("status").textContent);
+ $("history").textContent=historyRows.slice(0,4).join("\n");
+ if(!response.ok)return;
+ $("actions").replaceChildren();
+ $("state").textContent=data.id?"Đơn #"+data.id+" · "+data.status:"Chưa chọn đơn hàng";
+ if(!data._links)return;
+ for(const [key,link] of Object.entries(data._links))button(labels[key],link.method,link.href,["pay","ship"].includes(key));
+ if(data.status==="NEW")button("Cập nhật","PUT",data._links.self.href);
+ if(["NEW","CANCELLED"].includes(data.status))button("Xóa","DELETE",data._links.self.href);
+}
+$("form").onsubmit=e=>{e.preventDefault();run("POST",base,formData())};
+$("stop").onclick=()=>run("POST","/stop");
+</script></html>
